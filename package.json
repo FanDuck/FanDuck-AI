@@ -1,0 +1,27 @@
+{
+  "name": "fanduck-ai",
+  "version": "1.0.2",
+  "author": "FanDuck",
+  "description": "FanDuck AI V1.02 — Self-contained open-source local AI workstation for LLM, Image, Video, and Agent",
+  "main": "dist-electron/main.js",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:backend\" \"npm:dev:frontend\" \"npm:dev:electron\"",
+    "dev:web": "concurrently -k \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 18421 --reload",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:electron": "wait-on http://127.0.0.1:5173 http://127.0.0.1:18421/api/health && tsc -p electron/tsconfig.json && cross-env OPENLOC_DEV=1 electron .",
+    "build": "npm --prefix frontend run build && tsc -p electron/tsconfig.json",
+    "build:backend": "backend\\.venv\\Scripts\\pyinstaller.exe --noconfirm --onedir --console --name openloc-backend --paths backend --distpath backend\\dist --workpath backend\\build backend\\server_entry.py",
+    "dist:win": "npm run build && npm run build:backend && electron-builder --win --config electron-builder.yml",
+    "dist:mac": "npm run build && electron-builder --mac --config electron-builder.yml"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.3",
+    "wait-on": "^8.0.2"
+  }
+}

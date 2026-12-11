@@ -1,0 +1,47 @@
+appId: com.fanduck.ai
+productName: FanDuck AI
+copyright: Copyright © 2026 FanDuck
+afterPack: scripts/afterPack.js
+directories:
+  output: release
+files:
+  - dist-electron/**/*
+  - frontend/dist/**/*
+  - build/icon.png
+  - build/icon.ico
+asarUnpack:
+  - build/icon.png
+  - build/icon.ico
+extraResources:
+  - from: backend/dist/openloc-backend
+    to: backend
+  - from: backend/engines/sdcpp
+    to: backend/engines/sdcpp
+  - from: backend/engines/llamacpp
+    to: backend/engines/llamacpp
+win:
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "FanDuck-AI-Setup-V1.02-${arch}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  createDesktopShortcut: always
+  shortcutName: FanDuck AI
+  include: build/installer.nsh
+mac:
+  icon: build/icon.png
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  artifactName: "FanDuck-AI-V1.02-${arch}.${ext}"

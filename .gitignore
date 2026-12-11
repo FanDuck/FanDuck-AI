@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/.venv/
+.venv/
+
+# Build & Packaging Outputs
+dist-electron/
+frontend/dist/
+release/
+backend/dist/
+backend/build/
+build/tools/
+*.spec
+
+# Bundled Native C++ Engine Binaries (fetched via scripts/fetch-engines.ps1)
+backend/engines/
+
+# Python & Test Caches
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local AI Model Weights & Runtime Media
+*.gguf
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment & OS Files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini

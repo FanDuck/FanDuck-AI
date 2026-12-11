@@ -1,0 +1,22 @@
+name: ✨ 功能建议与评测体验
+description: 分享你的公开评测体验，或提出希望在后续版本加入的新功能与新模型
+title: "[Feature]: "
+labels: ["enhancement", "public-eval"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎分享你对 **FanDuck AI** 的使用体验或新功能建议！（也可发送邮件至 **Dlq1125@outlook.com**）
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你的建议或评测感受
+      description: 希望新增什么功能、优化哪处交互，或者希望内置推荐哪些开源模型？
+      placeholder: 请在此描述你的想法...
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 使用场景补充（可选）
+      placeholder: 这个功能会如何帮助你更方便地在本地使用 AI？
