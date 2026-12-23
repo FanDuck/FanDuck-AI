@@ -40,6 +40,8 @@ async def run_agent_task(
     model: str,
     ollama_url: str,
     openai_url: str,
+    strata_url: str = "http://127.0.0.1:18000/v1",
+    strata_api_key: str = "",
     max_steps: int = 5,
     search_dirs: list[str] | None = None,
 ) -> dict[str, Any]:
@@ -67,6 +69,8 @@ async def run_agent_task(
             messages=messages,
             ollama_url=ollama_url,
             openai_url=openai_url,
+            strata_url=strata_url,
+            strata_api_key=strata_api_key,
             search_dirs=search_dirs,
         )
         if engine == "demo_fallback":

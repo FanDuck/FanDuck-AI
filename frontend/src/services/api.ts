@@ -5,7 +5,9 @@ import type {
   DownloadTask,
   GeneratedImage,
   HfSearchItem,
+  LoraModelInfo,
   ModelsListResponse,
+  PngInfoResult,
   SystemInfoResponse,
   VideoJob,
 } from "../types";
@@ -42,6 +44,16 @@ export const api = {
     ),
   downloadOllamaInstaller: (save_dir?: string, auto_run = true) =>
     request<DownloadTask>("/api/system/ollama/download-installer", {
+      method: "POST",
+      body: JSON.stringify({ save_dir: save_dir || null, auto_run }),
+    }),
+  startStrata: () =>
+    request<{ status: string; installed: boolean; download_url?: string; message?: string }>(
+      "/api/system/strata/start",
+      { method: "POST" }
+    ),
+  downloadStrataInstaller: (save_dir?: string, auto_run = true) =>
+    request<DownloadTask>("/api/system/strata/download-installer", {
       method: "POST",
       body: JSON.stringify({ save_dir: save_dir || null, auto_run }),
     }),
@@ -157,7 +169,19 @@ export const api = {
       sdcpp_ready: boolean;
       devices: { id: string; name: string }[];
       installed_checkpoints: { name: string; path: string; size_mb: number }[];
+      installed_loras?: LoraModelInfo[];
+      style_presets?: { id: string; label: string; negative: string }[];
     }>("/api/image/status"),
+  magicPrompt: (prompt: string, style_preset: string) =>
+    request<{ prompt: string; negative_prompt: string }>("/api/image/magic-prompt", {
+      method: "POST",
+      body: JSON.stringify({ prompt, style_preset }),
+    }),
+  inspectPngInfo: (image_base64: string) =>
+    request<PngInfoResult>("/api/image/png-info", {
+      method: "POST",
+      body: JSON.stringify({ image_base64 }),
+    }),
   generateImage: (payload: {
     prompt: string;
     negative_prompt: string;
@@ -167,7 +191,18 @@ export const api = {
     steps: number;
     cfg_scale: number;
     seed: number;
+    batch_count?: number;
+    sampler?: string;
+    scheduler?: string;
+    clip_skip?: number;
+    style_preset?: string;
+    hires_fix?: boolean;
+    hires_scale?: number;
+    hires_strength?: number;
+    hires_upscaler?: string;
+    tiling?: boolean;
     init_image_base64?: string | null;
+    mask_image_base64?: string | null;
     strength?: number;
   }) =>
     request<GeneratedImage>("/api/image/generate", {

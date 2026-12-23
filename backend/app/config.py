@@ -37,6 +37,8 @@ for _d in (MEDIA_DIR, IMAGES_DIR, VIDEOS_DIR, MODELS_DIR):
 
 DEFAULT_SETTINGS: dict[str, str] = {
     "ollama_url": "http://127.0.0.1:11434",
+    "strata_url": "http://127.0.0.1:18000/v1",
+    "strata_api_key": "",
     "openai_compat_url": "http://127.0.0.1:8080/v1",
     "comfyui_url": "http://127.0.0.1:8188",
     "default_llm_provider": "ollama",

@@ -37,6 +37,8 @@ async def execute_agent(payload: AgentRunRequest) -> dict[str, Any]:
         model=payload.model,
         ollama_url=cfg["ollama_url"],
         openai_url=cfg["openai_compat_url"],
+        strata_url=cfg.get("strata_url", "http://127.0.0.1:18000/v1"),
+        strata_api_key=cfg.get("strata_api_key", ""),
         max_steps=payload.max_steps,
         search_dirs=[cfg.get("models_save_dir", ""), cfg.get("models_scan_dir", "")],
     )

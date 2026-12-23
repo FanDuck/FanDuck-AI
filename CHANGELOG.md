@@ -4,6 +4,23 @@
 
 ---
 
+## [V1.03] - 2026-12-15（Stable Diffusion 专业工作台升级版）
+
+### 新增 (Added)
+- **Stable Diffusion 专业级四合一绘图工作台**：
+  - **交互式局部涂抹重绘 (Inpainting)**：内置 HTML5 画笔涂抹蒙版画布（支持画笔粗细调节、单步撤销、一键清空与画廊作品直达局部重绘），底层直连 `stable-diffusion.cpp` `--mask` 潜空间局部重绘。
+  - **PNG 咒语元数据解析器 (PNG Info)**：所有生成作品自动写入 Automatic1111 / SD WebUI 标准 `parameters` 元数据块；支持拖入任意 WebUI / Civitai / ComfyUI / 本软件生成的 PNG 原图一键提取正负向咒语、采样器、Seed 与尺寸并一键回填复刻。
+  - **AI 魔法扩写咒语 & 关键词权重微调**：新增「AI 扩写咒语」按钮及 SD 经典的选中词条 `Ctrl + ↑ / ↓` 增减 `(词条:1.1)` 权重快捷键。
+  - **10 款大师画风流派预设**：涵盖超写实摄影、二次元动漫、吉卜力治愈、东方国风水墨、赛博朋克、3D 盲盒潮玩、电影胶片、建筑空间与 16-bit 像素风。
+  - **LoRA 微调权重自动扫描与挂载**：自动识别模型目录中的 LoRA `.safetensors` 文件，支持可视化开关与 `0.1~1.6` 权重调节（`<lora:name:weight>`）及一键下载 `Hyper-SD` 8 步加速 LoRA。
+  - **专业采样器、Hires.fix 高清修复与多图抽卡**：完整开放 `DPM++ 2M`、`DPM++ 2M SDE`、`Euler a`、`Heun`、`LCM`、`TCD` 等采样器与 `Karras` / `SGM Uniform` 调度器、`CLIP Skip (1/2)`、`Hires. fix` 二次潜空间高清修复、无缝平铺贴图（Tiling）以及 `1 / 2 / 4 张` 四宫格抽卡对比视图。
+- **扩充 Stable Diffusion 精选一键模型库**：新增超写实人像大模型 `AbsoluteReality 1.81`、二次元殿堂大模型 `Counterfeit V3.0` 与 `Hyper-SD 8步加速 LoRA`。
+- **原生接入 Strata 高性能 MoE 混合卸载推理引擎**：
+  - 在「本地大模型对话」与「本地自主 Agent」中新增 `Strata 混合卸载引擎 (:18000/v1)` 选项，与内置 `llama.cpp` 及 `Ollama` 形成三引擎协同；
+  - 在「桌面与系统设置」中新增 **一键下载 Strata 官方安装包**、**一键唤醒 Strata** 及 `STRATA_API_KEY` 配置支持。
+
+---
+
 ## [V1.02] - 2026-12-11（公开评测版）
 
 ### 新增 (Added)

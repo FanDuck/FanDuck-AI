@@ -35,6 +35,7 @@ export const App: React.FC = () => {
   const [downloads, setDownloads] = useState<DownloadTask[]>([]);
 
   const [selectedLlmModel, setSelectedLlmModel] = useState<string>("");
+  const [selectedLlmProvider, setSelectedLlmProvider] = useState<string>("");
   const [selectedImageModel, setSelectedImageModel] = useState<string>("");
   const [selectedVideoModel, setSelectedVideoModel] = useState<string>("");
 
@@ -60,7 +61,14 @@ export const App: React.FC = () => {
         .filter((f) => f.category === "llm")
         .map((f) => f.name);
       setAvailableModels(
-        Array.from(new Set([...localGgufs, ...models.ollama_models, ...models.openai_compat_models]))
+        Array.from(
+          new Set([
+            ...localGgufs,
+            ...(models.strata_models || []),
+            ...models.ollama_models,
+            ...models.openai_compat_models,
+          ])
+        )
       );
       setLocalFiles(models.local_files || []);
       setDownloads(dls || []);
@@ -124,8 +132,11 @@ export const App: React.FC = () => {
     }
   }, [notify, refreshSystem]);
 
-  const handleUseModel = useCallback((modelName: string, targetTab: NavTab) => {
-    if (targetTab === "chat") setSelectedLlmModel(modelName);
+  const handleUseModel = useCallback((modelName: string, targetTab: NavTab, providerHint?: string) => {
+    if (targetTab === "chat") {
+      setSelectedLlmModel(modelName);
+      if (providerHint) setSelectedLlmProvider(providerHint);
+    }
     if (targetTab === "image") setSelectedImageModel(modelName);
     if (targetTab === "video") setSelectedVideoModel(modelName);
     setActiveTab(targetTab);
@@ -204,8 +215,10 @@ export const App: React.FC = () => {
           <ChatView
             availableModels={availableModels}
             defaultModel={defaultLlmModel}
+            defaultProvider={selectedLlmProvider}
             builtinOnline={Boolean(systemInfo?.engines.llamacpp?.online)}
             ollamaOnline={Boolean(systemInfo?.engines.ollama.online)}
+            strataOnline={Boolean(systemInfo?.engines.strata?.online)}
             queuedPrompt={queuedChatPrompt}
             onConsumeQueuedPrompt={() => setQueuedChatPrompt("")}
             onRefreshModels={refreshSystem}

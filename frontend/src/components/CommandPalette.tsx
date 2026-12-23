@@ -175,7 +175,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: "act-about",
         group: "快捷指令",
-        label: "关于 FanDuck AI V1.02（作者 FanDuck）",
+        label: "关于 FanDuck AI V1.03（作者 FanDuck）",
         keywords: "about fanduck 关于 版本 开源",
         icon: <Info size={15} />,
         run: () => onOpenAbout(),

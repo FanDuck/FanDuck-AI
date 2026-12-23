@@ -57,9 +57,9 @@ exports.default = async function afterPack(context) {
       "LegalCopyright",
       "Copyright (C) 2026 FanDuck",
       "--set-file-version",
-      "1.0.2",
+      "1.0.3",
       "--set-product-version",
-      "1.0.2",
+      "1.0.3",
     ],
     { stdio: "inherit" }
   );

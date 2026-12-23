@@ -40,6 +40,13 @@ export interface SystemInfoResponse {
   hardware: HardwareInfo;
   engines: {
     llamacpp?: { online: boolean; active_model?: string | null };
+    strata?: {
+      online: boolean;
+      auth_required?: boolean;
+      installed?: boolean;
+      url: string;
+      models?: string[];
+    };
     ollama: { online: boolean; installed?: boolean; url: string };
     openai_compat: { online: boolean; url: string };
     comfyui: { online: boolean; url: string };
@@ -76,10 +83,38 @@ export interface GeneratedImage {
   steps: number;
   cfg_scale: number;
   seed: number;
+  sampler?: string;
+  scheduler?: string;
+  clip_skip?: number;
+  hires_fix?: boolean;
   file_name: string;
   url: string;
   engine: string;
   created_at: number;
+  batch_items?: GeneratedImage[];
+}
+
+export interface LoraModelInfo {
+  name: string;
+  stem: string;
+  path: string;
+  size_mb: number;
+}
+
+export interface PngInfoResult {
+  has_metadata: boolean;
+  raw_text: string;
+  prompt: string;
+  negative_prompt: string;
+  steps: number;
+  sampler: string;
+  scheduler: string;
+  cfg_scale: number;
+  seed: number;
+  width: number;
+  height: number;
+  model: string;
+  clip_skip: number;
 }
 
 export interface VideoJob {
@@ -124,7 +159,7 @@ export interface DownloadTask {
   name: string;
   repo_id: string;
   filename: string;
-  source: "huggingface" | "ollama" | "ollama_installer";
+  source: "huggingface" | "ollama" | "ollama_installer" | "strata_installer";
   url: string;
   dest_path: string;
   status: "downloading" | "paused" | "completed" | "failed" | "cancelled";
@@ -155,6 +190,8 @@ export interface LocalModelFile {
 export interface ModelsListResponse {
   ollama_online: boolean;
   ollama_models: string[];
+  strata_online?: boolean;
+  strata_models?: string[];
   openai_compat_online: boolean;
   openai_compat_models: string[];
   models_dir: string;

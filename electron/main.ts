@@ -342,7 +342,7 @@ function createSystemTray(): void {
     img = img.resize({ width: 18, height: 18 });
   }
   tray = new Tray(img);
-  tray.setToolTip("FanDuck AI V1.02 — 单击打开窗口 · 右键更多操作");
+  tray.setToolTip("FanDuck AI V1.03 — 单击打开窗口 · 右键更多操作");
 
   // Single-click OR double-click on tray icon immediately opens and focuses the window
   tray.on("click", () => {
@@ -459,7 +459,7 @@ function buildChineseMenu(): void {
               void dialog.showMessageBox({
                 type: "info",
                 title: "关于 FanDuck AI",
-                message: "FanDuck AI V1.02",
+                message: "FanDuck AI V1.03",
                 detail:
                   "作者：FanDuck\n开源协议：MIT License\n\n本项目完全开源，内置原生 Vulkan/CPU 推理引擎，致力于打造零门槛、隐私安全的本地全模态 AI 桌面工作站。",
               });

@@ -66,6 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
   const engines = systemInfo?.engines;
   const ollamaOnline = Boolean(engines?.ollama.online);
+  const strataOnline = Boolean(engines?.strata?.online);
   const builtinLlmOnline = Boolean(engines?.llamacpp?.online);
   const comfyOnline = Boolean(engines?.comfyui.online);
   const sdcppOnline = Boolean(engines?.sdcpp?.online);
@@ -90,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="sidebar__brand-name">FanDuck AI</div>
           <div className="sidebar__brand-sub">Local AI Studio</div>
         </div>
-        <span className="tag tag--mono">V1.02</span>
+        <span className="tag tag--mono">V1.03</span>
       </div>
 
       <button className="search-trigger" onClick={onOpenPalette} title="打开命令面板 (Ctrl+K)">
@@ -121,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => onSelectTab("image")}
           >
             <ImageIcon size={16} />
-            <span>AI 绘图工坊</span>
+            <span>Stable Diffusion 绘图</span>
           </button>
           <button
             className={`nav-item ${activeTab === "video" ? "is-active" : ""}`}
@@ -176,12 +177,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="engine-row">
           <span
             className={`dot ${
-              builtinLlmOnline || ollamaOnline ? "dot--ok dot--pulse" : "dot--warn"
+              strataOnline || builtinLlmOnline || ollamaOnline ? "dot--ok dot--pulse" : "dot--warn"
             }`}
           />
           <span>大模型引擎</span>
           <span className="engine-row__state">
-            {builtinLlmOnline ? (hasVulkan ? "内置 Vulkan" : "内置就绪") : ollamaOnline ? "Ollama 在线" : "未启动"}
+            {strataOnline
+              ? "Strata MoE"
+              : builtinLlmOnline
+              ? hasVulkan
+                ? "内置 Vulkan"
+                : "内置就绪"
+              : ollamaOnline
+              ? "Ollama 在线"
+              : "未启动"}
           </span>
         </div>
 

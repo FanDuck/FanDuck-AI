@@ -7,7 +7,7 @@
 **零配置 · 开箱即用的本地全模态 AI 桌面工作站**  
 *Zero-Config, Self-Contained Local Multimodal AI Desktop Studio*
 
-[![Version](https://img.shields.io/badge/Version-V1.02-10b981?style=flat-square)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-V1.03-10b981?style=flat-square)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=flat-square)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64%20%7C%20macOS%20(Planned)-1f2937?style=flat-square)](#跨平台与开源演进路线)
 [![Engines](https://img.shields.io/badge/Built--in-llama.cpp%20%2B%20sd.cpp%20(Vulkan%2FCPU)-f59e0b?style=flat-square)](#技术架构)
@@ -35,10 +35,10 @@
 
 **FanDuck AI** 是由 **FanDuck** 独立设计与开发的本地全模态 AI 桌面客户端，致力于解决传统本地 AI 工具“环境配置繁琐、依赖庞大、命令行门槛高、多软件割裂”的痛点。
 
-安装包内部直接集成 **`llama.cpp`** 与 **`stable-diffusion.cpp`** 双原生 C++ 推理引擎（自动适配 NVIDIA / AMD / Intel 核显 **Vulkan** 硬件加速及纯 CPU 运行），同时无缝兼容本机已安装的 **Ollama** 与 **ComfyUI**。用户无需安装 Python、无需手动折腾 CUDA 驱动或终端命令，双击安装即可在本地离线完成 **大语言模型流式对话、AI 绘图、中文提示词视频生成、本地沙盒自主 Agent 以及模型高速拉取管理**。
+安装包内部直接集成 **`llama.cpp`** 与 **`stable-diffusion.cpp`** 双原生 C++ 推理引擎（自动适配 NVIDIA / AMD / Intel 核显 **Vulkan** 硬件加速及纯 CPU 运行），同时原生支持 **Strata（大型 MoE 混合卸载引擎）**、**Ollama** 与 **ComfyUI** 无缝协同。用户无需安装 Python、无需手动折腾 CUDA 驱动或终端命令，双击安装即可在本地离线完成 **大语言模型流式对话、专业级 Stable Diffusion 绘画（文生图 / 图生图 / 局部涂抹重绘 / PNG 咒语解析）、中文提示词视频生成、本地沙盒自主 Agent 以及模型高速拉取管理**。
 
 > **📢 免费公开评测说明**  
-> 当前 **FanDuck AI V1.02** 采用 **MIT 协议完全免费开源**，现正处于**免费公开评测阶段**。欢迎广大开发者与 AI 爱好者下载试用并通过 GitHub Issues 或邮箱（[**Dlq1125@outlook.com**](mailto:Dlq1125@outlook.com)）提交评测体验与改进建议！
+> 当前 **FanDuck AI V1.03** 采用 **MIT 协议完全免费开源**，现正处于**免费公开评测阶段**。欢迎广大开发者与 AI 爱好者下载试用并通过 GitHub Issues 或邮箱（[**Dlq1125@outlook.com**](mailto:Dlq1125@outlook.com)）提交评测体验与改进建议！
 
 ---
 
@@ -66,9 +66,9 @@
 | 模块 | 核心能力说明 |
 | :--- | :--- |
 | **⚡ 内置双原生推理引擎** | 开箱内置 `llama.cpp`（`.gguf` 大模型直跑）与 `stable-diffusion.cpp`（`.safetensors` 绘图/视频帧渲染），支持跨品牌 GPU **Vulkan** 硬件加速与 CPU 推理，零外部依赖即可运行。 |
-| **🔌 外部生态无缝桥接** | 启动时自动探测并后台唤醒本机已有的 **Ollama** 服务，支持一键拉取/安装官方 Ollama 环境；无缝对接本地 **ComfyUI** 高阶图像与视频管线。 |
+| **🔌 Strata / Ollama 生态协同** | 原生支持 **Strata 高性能 MoE 混合卸载引擎（`:18000/v1`，一键下载安装与唤醒）**，适合中小显存 + 大内存越级运行 30B~120B+ MoE 模型；同时自动探测唤醒 **Ollama** 并兼容 **ComfyUI**。 |
 | **💬 本地大模型对话** | 毫秒级 SSE 流式响应，支持 `DeepSeek-R1` `<think>` 思考过程折叠面板、代码语法展示与一键复制、System Prompt 预设、上下文长度与采样参数调节、SQLite 本地历史会话持久化。 |
-| **🎨 AI 绘图工坊** | 支持 **文生图 (Text-to-Image)**、**图生图重绘 (Image-to-Image)**、**2x 超分放大**，内置中文提示词自动增强、5 种主流画幅比例、光影风格预设芯片以及右键图片直拷系统剪贴板。 |
+| **🎨 Stable Diffusion 专业工作台** | 四大模式合一：**文生图**、**图生图**、**交互式画笔局部涂抹重绘 (`Inpaint`)**、**PNG 咒语元数据解析 (`PNG Info` 一键同款复刻)**；支持 **AI 扩写咒语**、`Ctrl+↑/↓` 词条权重微调、10 款大师画风预设、**LoRA 微调权重挂载**、`DPM++ 2M / Karras` 等专业采样器、`CLIP Skip`、**Hires.fix 潜空间高清修复**、无缝贴图与 `1~4 张` 四宫格抽卡对比。 |
 | **🎬 中文提示词视频生成** | 原生支持纯中文场景与运镜指令（平滑推进、环绕运镜、全景拉远、水面波光、漫天飘雪、流光粒子等），支持文生视频与首帧图生视频，异步渲染进度实时追踪。 |
 | **🤖 本地沙盒自主 Agent** | 基于 ReAct（思考 → 工具调用 → 观察 → 迭代）多步推理循环，可绑定任意本地工作区目录，内置安全沙盒文件读写、目录检索、表达式计算与硬件诊断工具，全链路轨迹可视化。 |
 | **📦 高速模型资产中心** | 一键切换 **HF-Mirror 国内高速镜像** / HuggingFace 官方源 / Ollama 官方库，支持暂停、恢复、断点续传、导入本地已有 `.gguf` / `.safetensors` 权重及一键更改模型保存盘符。 |
@@ -94,7 +94,7 @@
 
 ### 方式一：普通用户直接安装（推荐）
 
-1. 前往本仓库 [**Releases**](../../releases) 页面下载最新 Windows 安装包 **`FanDuck-AI-Setup-V1.02-x64.exe`**；
+1. 前往本仓库 [**Releases**](../../releases) 页面下载最新 Windows 安装包 **`FanDuck-AI-Setup-V1.03-x64.exe`**；
 2. 双击运行安装向导（支持自定义安装路径，桌面自动生成小鸭子快捷方式）；
 3. 打开 **FanDuck AI**：
    - 前往左侧 **「模型与系统 → 精选一键安装」**（可先在上方将存储目录改到空间充足的 D 盘/E 盘）；
@@ -227,14 +227,18 @@ FanDuck-AI/
 
 - [x] **V1.00 — 核心全模态底座**：完成 Electron + React 19 + FastAPI 本地协同架构，打通 LLM、绘图、视频与沙盒 Agent 四大工作区及 HF-Mirror 断点续传下载中心。
 - [x] **V1.01 — 双原生引擎内置**：集成 `llama.cpp` 与 `stable-diffusion.cpp` Vulkan/CPU 双原生推理引擎，实现脱离外部服务依赖的真正“开箱即用”。
-- [x] **V1.02 — FanDuck AI 品牌升级与原生 PC 桌面优化（当前公测版）**：
+- [x] **V1.02 — FanDuck AI 品牌升级与原生 PC 桌面优化**：
   - 全新极简几何小鸭子视觉标识与深浅双主题细节打磨；
   - 视频生成工坊支持纯中文提示词语义解析与动态镜头合成；
   - 完整原生 PC 桌面特性（关闭隐藏至系统托盘、单击秒开、全中文托盘右键菜单、窗口始终置顶、开机静默自启、`Ctrl+Alt+F` 全局呼出）。
+- [x] **V1.03 — Stable Diffusion 专业工作台 & Strata MoE 引擎升级（当前公测版）**：
+  - 升级四大经典 SD 绘图模式（文生图 / 图生图 / 交互式画笔局部重绘 Inpaint / PNG Info 咒语解析与一键复刻）；
+  - 新增 AI 魔法咒语扩写、10 款大师画风流派、LoRA 权重挂载、专业采样器/调度器、CLIP Skip、Hires.fix 高清修复与 1~4 张四宫格抽卡；
+  - 原生接入 **Strata** 高性能 MoE 混合卸载引擎（支持一键下载官方安装程序、一键唤醒与流式对话/Agent 协同）。
 - [ ] **V1.10 — macOS Apple Silicon 原生支持**：新增 `Metal / MLX` 统一内存硬件加速适配器并发布 `.dmg` 安装包。
 - [ ] **V1.20+ — 本地知识库与可持续发展专业模块**：
   - 支持本地 PDF / Markdown / 代码库 RAG 检索增强与语音多模态交互；
-  - *开源说明*：当前 **V1.02** 核心功能完全免费开源（MIT License）；未来为支撑项目的长期维护与深度研发，部分高阶生产力工作流或专业插件模块可能会采取闭源维护，而核心本地模型下载与推理基础版将持续保持免费、纯净、无广告。
+  - *开源说明*：当前 **V1.03** 核心功能完全免费开源（MIT License）；未来为支撑项目的长期维护与深度研发，部分高阶生产力工作流或专业插件模块可能会采取闭源维护，而核心本地模型下载与推理基础版将持续保持免费、纯净、无广告。
 
 ---
 
@@ -261,6 +265,6 @@ FanDuck-AI/
 底层原生推理能力致敬并感谢开源社区优秀项目：
 - [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)
 - [leejet/stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)
-- [Ollama](https://ollama.com/) & [ComfyUI](https://github.com/comfyanonymous/ComfyUI)
+- [Ollama](https://ollama.com/)、[Niko1221/Strata](https://github.com/Niko1221/Strata) & [ComfyUI](https://github.com/comfyanonymous/ComfyUI)
 
 如果 **FanDuck AI** 对你有帮助，欢迎点亮右上角 ⭐ **Star** 支持！

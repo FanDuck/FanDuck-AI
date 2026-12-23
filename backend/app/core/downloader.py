@@ -103,6 +103,62 @@ class ModelDownloadManager:
         self._handles[task_id] = asyncio.create_task(self._run_installer_task(task_id))
         return task
 
+    async def start_strata_installer_download(
+        self,
+        *,
+        save_dir: str | None = None,
+        auto_run: bool = True,
+    ) -> dict[str, Any]:
+        """Resolve latest official Niko1221/Strata release installer and download with resume support."""
+        task_id = uuid.uuid4().hex[:12]
+        if sys.platform == "darwin":
+            url = "https://github.com/Niko1221/Strata/releases/download/v0.2.31/Strata-0.2.31-macos-arm64.dmg"
+            fname = "Strata-macos-arm64.dmg"
+            asset_pattern = "macos-arm64.dmg"
+        else:
+            url = "https://github.com/Niko1221/Strata/releases/download/v0.2.31/Strata-0.2.31-windows-x64-setup.exe"
+            fname = "Strata-windows-x64-setup.exe"
+            asset_pattern = "windows-x64-setup.exe"
+
+        try:
+            async with httpx.AsyncClient(timeout=5.0, follow_redirects=True) as client:
+                r = await client.get("https://api.github.com/repos/Niko1221/Strata/releases/latest")
+                if r.status_code == 200:
+                    for asset in r.json().get("assets") or []:
+                        aname = str(asset.get("name") or "")
+                        if aname.endswith(asset_pattern) and asset.get("browser_download_url"):
+                            url = str(asset["browser_download_url"])
+                            fname = aname
+                            break
+        except Exception:
+            pass
+
+        target_dir = Path(save_dir) if save_dir else (APP_DATA_DIR / "installers")
+        target_dir.mkdir(parents=True, exist_ok=True)
+        dest = target_dir / fname
+
+        task = {
+            "id": task_id,
+            "name": f"Strata 高性能 MoE 引擎安装包 ({fname})",
+            "repo_id": "strata_installer",
+            "filename": fname,
+            "source": "strata_installer",
+            "url": url,
+            "dest_path": str(dest),
+            "auto_run": auto_run,
+            "status": "downloading",
+            "downloaded_bytes": 0,
+            "total_bytes": 0,
+            "progress": 0,
+            "speed_mbps": 0.0,
+            "error": None,
+            "created_at": time.time(),
+        }
+        self.tasks[task_id] = task
+        self._control[task_id] = "run"
+        self._handles[task_id] = asyncio.create_task(self._run_installer_task(task_id))
+        return task
+
     async def _run_installer_task(self, task_id: str) -> None:
         await self._run_hf_task(task_id)
         task = self.tasks.get(task_id)
@@ -264,7 +320,7 @@ class ModelDownloadManager:
         self._control[task_id] = "run"
         task["status"] = "downloading"
         task["error"] = None
-        if task["source"] in ("huggingface", "ollama_installer"):
+        if task["source"] in ("huggingface", "ollama_installer", "strata_installer"):
             self._handles[task_id] = asyncio.create_task(self._run_hf_task(task_id))
         else:
             self._handles[task_id] = asyncio.create_task(self._run_ollama_task(task_id))

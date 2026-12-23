@@ -24,8 +24,10 @@ import { useToast } from "./Toast";
 interface ChatViewProps {
   availableModels: string[];
   defaultModel: string;
+  defaultProvider?: string;
   builtinOnline: boolean;
   ollamaOnline: boolean;
+  strataOnline?: boolean;
   queuedPrompt?: string;
   onConsumeQueuedPrompt?: () => void;
   onRefreshModels: () => Promise<void>;
@@ -58,8 +60,10 @@ const SUGGESTIONS = [
 export const ChatView: React.FC<ChatViewProps> = ({
   availableModels,
   defaultModel,
+  defaultProvider,
   builtinOnline,
   ollamaOnline,
+  strataOnline = false,
   queuedPrompt,
   onConsumeQueuedPrompt,
   onRefreshModels,
@@ -95,6 +99,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
   useEffect(() => {
     if (defaultModel) setModel(defaultModel);
   }, [defaultModel]);
+
+  useEffect(() => {
+    if (defaultProvider) setProvider(defaultProvider);
+  }, [defaultProvider]);
 
   useEffect(() => {
     void api.listChatSessions().then((list) => {
@@ -631,6 +639,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     title="切换本地推理引擎"
                   >
                     <option value="builtin">内置智核引擎 (免安装直跑)</option>
+                    <option value="strata">
+                      Strata 混合卸载引擎 ({strataOnline ? "在线 · MoE加速" : "超大MoE模型推荐"})
+                    </option>
                     <option value="ollama">Ollama 引擎 (自动唤醒)</option>
                     <option value="openai_compat">外部 OpenAI 兼容端点</option>
                   </select>

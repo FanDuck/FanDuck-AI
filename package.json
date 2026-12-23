@@ -1,8 +1,8 @@
 {
   "name": "fanduck-ai",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": "FanDuck",
-  "description": "FanDuck AI V1.02 — Self-contained open-source local AI workstation for LLM, Image, Video, and Agent",
+  "description": "FanDuck AI V1.03 — Self-contained open-source local AI workstation with Stable Diffusion Pro Studio, LLM, Video, and Agent",
   "main": "dist-electron/main.js",
   "license": "MIT",
   "scripts": {

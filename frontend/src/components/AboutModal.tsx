@@ -40,7 +40,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => {
         <div className="card__body stack stack--16">
           <div className="row row--wrap">
             <span className="tag tag--brand">
-              <Sparkles size={11} /> V1.02 Release
+              <Sparkles size={11} /> V1.03 Release
             </span>
             <span className="tag tag--ok">
               <ShieldCheck size={11} /> 100% 本地优先 · 内置双引擎
@@ -52,7 +52,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => {
             <dt>项目作者</dt>
             <dd style={{ fontWeight: 600, color: "var(--brand-fg)" }}>FanDuck</dd>
             <dt>当前版本</dt>
-            <dd className="mono">V1.02 (1.0.2)</dd>
+            <dd className="mono">V1.03 (1.0.3)</dd>
             <dt>开源协议</dt>
             <dd>MIT License（完全免费开源）</dd>
             <dt>内置引擎</dt>

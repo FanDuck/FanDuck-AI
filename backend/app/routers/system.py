@@ -1,4 +1,4 @@
-"""System hardware, engine connectivity, one-click Ollama launcher, and settings endpoints."""
+"""System hardware, engine connectivity, one-click Ollama & Strata launchers, and settings endpoints."""
 
 from __future__ import annotations
 
@@ -14,7 +14,12 @@ from pydantic import BaseModel
 
 from app.adapters.image_adapter import check_comfyui
 from app.adapters.llamacpp_engine import find_llamacpp_executable, llamacpp_runtime
-from app.adapters.llm_adapter import check_ollama, check_openai_compat, locate_ollama_binary
+from app.adapters.llm_adapter import (
+    check_ollama,
+    check_openai_compat,
+    check_strata,
+    locate_strata_binary,
+)
 from app.adapters.sdcpp_engine import detect_sdcpp_devices, find_sdcpp_executable
 from app.config import MODELS_DIR
 from app.core.downloader import download_manager
@@ -28,7 +33,7 @@ class SettingsUpdate(BaseModel):
     settings: dict[str, str]
 
 
-class OllamaInstallerRequest(BaseModel):
+class EngineInstallerRequest(BaseModel):
     save_dir: str | None = None
     auto_run: bool = True
 
@@ -69,15 +74,27 @@ def find_ollama_executable() -> str | None:
 @router.get("/info")
 async def system_info() -> dict:
     cfg = storage.get_settings()
-    ollama_status = await check_ollama(cfg["ollama_url"])
-    openai_status = await check_openai_compat(cfg["openai_compat_url"])
-    comfy_online = await check_comfyui(cfg["comfyui_url"])
+    strata_url = cfg.get("strata_url", "http://127.0.0.1:18000/v1")
+    strata_key = cfg.get("strata_api_key", "")
+    ollama_status, strata_status, openai_status, comfy_online = await asyncio.gather(
+        check_ollama(cfg["ollama_url"]),
+        check_strata(strata_url, strata_key),
+        check_openai_compat(cfg["openai_compat_url"]),
+        check_comfyui(cfg["comfyui_url"]),
+    )
     return {
         "hardware": get_hardware_info(),
         "engines": {
             "llamacpp": {
                 "online": find_llamacpp_executable() is not None,
                 "active_model": llamacpp_runtime.active_model_name,
+            },
+            "strata": {
+                "online": strata_status["online"],
+                "auth_required": strata_status.get("auth_required", False),
+                "installed": locate_strata_binary() is not None,
+                "url": strata_url,
+                "models": strata_status["models"],
             },
             "ollama": {
                 "online": ollama_status["online"],
@@ -144,9 +161,64 @@ async def start_ollama() -> dict:
 
 
 @router.post("/ollama/download-installer")
-async def download_ollama_installer(payload: OllamaInstallerRequest) -> dict:
+async def download_ollama_installer(payload: EngineInstallerRequest) -> dict:
     """Download official Ollama installer to user-selected directory and optionally run it."""
     return download_manager.start_ollama_installer_download(
+        save_dir=payload.save_dir,
+        auto_run=payload.auto_run,
+    )
+
+
+@router.post("/strata/start")
+async def start_strata() -> dict:
+    """One-click start local Strata MoE inference runtime if installed."""
+    cfg = storage.get_settings()
+    strata_url = cfg.get("strata_url", "http://127.0.0.1:18000/v1")
+    strata_key = cfg.get("strata_api_key", "")
+    status = await check_strata(strata_url, strata_key)
+    if status["online"]:
+        return {"status": "already_running", "installed": True}
+
+    exe = locate_strata_binary()
+    if not exe:
+        return {
+            "status": "not_installed",
+            "installed": False,
+            "download_url": "https://github.com/Niko1221/Strata/releases/latest",
+            "message": "本机尚未安装 Strata，可一键下载官方安装程序自动配置。",
+        }
+
+    try:
+        exe_path = Path(exe)
+        cmd = [exe, "launch"] if exe_path.name.lower().startswith("strata") and "terminal" in str(exe_path).lower() else [exe]
+        kwargs: dict = {
+            "stdout": subprocess.DEVNULL,
+            "stderr": subprocess.DEVNULL,
+            "stdin": subprocess.DEVNULL,
+        }
+        if sys.platform == "win32":
+            kwargs["creationflags"] = (
+                subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+            )
+        else:
+            kwargs["start_new_session"] = True
+
+        subprocess.Popen(cmd, **kwargs)
+        for _ in range(8):
+            await asyncio.sleep(0.5)
+            check = await check_strata(strata_url, strata_key)
+            if check["online"]:
+                return {"status": "started", "installed": True}
+
+        return {"status": "starting", "installed": True}
+    except Exception as exc:
+        return {"status": "error", "installed": True, "message": str(exc)}
+
+
+@router.post("/strata/download-installer")
+async def download_strata_installer(payload: EngineInstallerRequest) -> dict:
+    """Download official Strata installer (Niko1221/Strata) and optionally auto-launch setup."""
+    return await download_manager.start_strata_installer_download(
         save_dir=payload.save_dir,
         auto_run=payload.auto_run,
     )

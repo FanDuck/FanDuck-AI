@@ -276,6 +276,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
                 onChange={(e) => setProvider(e.target.value)}
               >
                 <option value="builtin">内置智核引擎 (免安装)</option>
+                <option value="strata">Strata 引擎 (MoE 加速)</option>
                 <option value="ollama">Ollama 引擎</option>
                 <option value="openai_compat">OpenAI 兼容</option>
               </select>

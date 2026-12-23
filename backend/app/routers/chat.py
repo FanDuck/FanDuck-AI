@@ -73,6 +73,8 @@ async def stream_message(payload: SendMessageRequest) -> StreamingResponse:
             messages=llm_messages,
             ollama_url=cfg["ollama_url"],
             openai_url=cfg["openai_compat_url"],
+            strata_url=cfg.get("strata_url", "http://127.0.0.1:18000/v1"),
+            strata_api_key=cfg.get("strata_api_key", ""),
             temperature=payload.temperature,
             max_tokens=payload.max_tokens,
             num_ctx=payload.num_ctx,

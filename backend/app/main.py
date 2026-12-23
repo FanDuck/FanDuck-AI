@@ -31,8 +31,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="FanDuck AI Backend",
-    version="1.0.2",
-    description="FanDuck AI V1.02 self-contained local AI orchestration server.",
+    version="1.0.3",
+    description="FanDuck AI V1.03 self-contained local AI orchestration server.",
     lifespan=lifespan,
 )
 

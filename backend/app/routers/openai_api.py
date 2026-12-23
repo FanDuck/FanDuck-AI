@@ -15,6 +15,7 @@ from app.adapters.llamacpp_engine import find_local_gguf_models
 from app.adapters.llm_adapter import (
     check_ollama,
     check_openai_compat,
+    check_strata,
     complete_once,
     stream_chat_completion,
 )
@@ -36,8 +37,12 @@ async def list_v1_models() -> dict[str, Any]:
     cfg = storage.get_settings()
     ggufs = [p.name for p in find_local_gguf_models([cfg.get("models_save_dir", ""), cfg.get("models_scan_dir", "")])]
     ollama = await check_ollama(cfg["ollama_url"])
+    strata = await check_strata(
+        cfg.get("strata_url", "http://127.0.0.1:18000/v1"),
+        cfg.get("strata_api_key", ""),
+    )
     openai_compat = await check_openai_compat(cfg["openai_compat_url"])
-    names = list(dict.fromkeys(ggufs + ollama["models"] + openai_compat["models"]))
+    names = list(dict.fromkeys(ggufs + strata["models"] + ollama["models"] + openai_compat["models"]))
     if not names:
         names = ["qwen2.5-1.5b-instruct-q4_k_m.gguf"]
     now = int(time.time())
@@ -66,6 +71,8 @@ async def chat_completions(payload: OpenAIChatRequest) -> Any:
                 messages=payload.messages,
                 ollama_url=cfg["ollama_url"],
                 openai_url=cfg["openai_compat_url"],
+                strata_url=cfg.get("strata_url", "http://127.0.0.1:18000/v1"),
+                strata_api_key=cfg.get("strata_api_key", ""),
                 temperature=payload.temperature,
                 max_tokens=payload.max_tokens,
                 search_dirs=search_dirs,
@@ -96,6 +103,8 @@ async def chat_completions(payload: OpenAIChatRequest) -> Any:
         messages=payload.messages,
         ollama_url=cfg["ollama_url"],
         openai_url=cfg["openai_compat_url"],
+        strata_url=cfg.get("strata_url", "http://127.0.0.1:18000/v1"),
+        strata_api_key=cfg.get("strata_api_key", ""),
         temperature=payload.temperature,
         max_tokens=payload.max_tokens,
         search_dirs=search_dirs,

@@ -66,6 +66,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
 
   const [pullName, setPullName] = useState("");
   const [startingOllama, setStartingOllama] = useState(false);
+  const [startingStrata, setStartingStrata] = useState(false);
   const [registeringPath] = useState<string | null>(null);
   const [settingsForm, setSettingsForm] = useState<Record<string, string>>({});
   const [desktopPrefs, setDesktopPrefs] = useState<DesktopPrefs | null>(null);
@@ -166,6 +167,37 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
     notify("info", "正在下载 Ollama 官方安装程序", "下载完成后将自动启动安装向导。");
   };
 
+  const handleStartStrata = async () => {
+    setStartingStrata(true);
+    try {
+      const res = await api.startStrata();
+      if (res.status === "started" || res.status === "already_running") {
+        notify("ok", "Strata 高性能 MoE 引擎已在线", "现在可在大模型对话中选择 Strata 引擎。");
+      } else if (!res.installed) {
+        await handleDownloadStrataInstaller();
+      } else {
+        notify("info", "正在唤醒 Strata 服务", res.message || "请稍候自动连接。");
+      }
+      await Promise.all([onRefreshSystem(), loadAll()]);
+    } catch (err) {
+      notify("err", "唤醒 Strata 失败", String(err));
+    } finally {
+      setStartingStrata(false);
+    }
+  };
+
+  const handleDownloadStrataInstaller = async () => {
+    let saveDir: string | undefined;
+    if (window.openlocElectron) {
+      const picked = await window.openlocElectron.selectDirectory();
+      if (picked) saveDir = picked;
+    }
+    const task = await api.downloadStrataInstaller(saveDir, true);
+    setDownloads((prev) => [task, ...prev]);
+    setSubTab("downloads");
+    notify("info", "正在高速下载 Strata 官方安装程序", "下载完成后将自动启动 Strata 安装向导。");
+  };
+
   const handleChangeSaveDir = async () => {
     let picked: string | null = null;
     if (window.openlocElectron) {
@@ -253,7 +285,9 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
   };
 
   const totalLocalCount =
-    (modelsData?.ollama_models.length || 0) + (modelsData?.local_files.length || 0);
+    (modelsData?.ollama_models.length || 0) +
+    (modelsData?.strata_models?.length || 0) +
+    (modelsData?.local_files.length || 0);
   const activeDownloads = downloads.filter((d) => d.status === "downloading");
   const filteredRecommended = (modelsData?.recommended || []).filter(
     (item) => categoryFilter === "all" || item.category === categoryFilter
@@ -269,6 +303,12 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
               className={`dot ${modelsData?.ollama_online ? "dot--ok dot--pulse" : "dot--warn"}`}
             />
             Ollama {modelsData?.ollama_online ? "运行中" : "未启动"}
+          </span>
+          <span className={`tag ${modelsData?.strata_online ? "tag--ok" : ""}`}>
+            <span
+              className={`dot ${modelsData?.strata_online ? "dot--ok dot--pulse" : "dot--off"}`}
+            />
+            Strata {modelsData?.strata_online ? "MoE 在线" : "可选接入"}
           </span>
           <span className={`tag ${systemInfo?.engines.comfyui.online ? "tag--ok" : ""}`}>
             ComfyUI {systemInfo?.engines.comfyui.online ? "已连接" : "内置预览"}
@@ -421,6 +461,30 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
                 </div>
               ) : (
                 <div>
+                  {(modelsData?.strata_models || []).map((sm) => (
+                    <div key={`strata-${sm}`} className="list-row">
+                      <div className="icon-tile icon-tile--brand">
+                        <Box size={15} />
+                      </div>
+                      <div className="list-row__main">
+                        <div className="list-row__title mono">{sm}</div>
+                        <div className="list-row__sub">
+                          <span className="tag tag--ok">Strata MoE 混合卸载在线</span>
+                          <span>GPU 显存 + 系统内存协同高速推理</span>
+                        </div>
+                      </div>
+                      <div className="list-row__actions">
+                        <button
+                          className="btn btn--primary btn--sm"
+                          onClick={() => onUseModel(sm, "chat", "strata")}
+                        >
+                          <span>使用 Strata 对话</span>
+                          <ArrowRight size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
                   {(modelsData?.ollama_models || []).map((m) => (
                     <div key={`ollama-${m}`} className="list-row">
                       <div className="icon-tile icon-tile--brand">
@@ -910,6 +974,43 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
               )}
 
               <div className="card card--pad row row--between row--wrap">
+                <div style={{ maxWidth: 640 }}>
+                  <div className="row row--gap-8">
+                    <span className="h3">Strata 高性能 MoE 混合卸载引擎</span>
+                    <span className={`tag ${systemInfo?.engines.strata?.online ? "tag--ok" : "tag--brand"}`}>
+                      {systemInfo?.engines.strata?.online ? "已在线 (:18000)" : "大参数 MoE 推荐"}
+                    </span>
+                  </div>
+                  <div className="t-12 fg-3" style={{ marginTop: 4 }}>
+                    专为“中小显存显卡 + 大系统内存”越级运行 30B~120B+ 大型 MoE 混合专家模型优化（三级显存/内存/NVMe 协同卸载），支持一键下载官方安装程序或直接唤醒。
+                  </div>
+                </div>
+                <div className="row">
+                  <button
+                    className="btn btn--sm"
+                    disabled={startingStrata}
+                    onClick={() => void handleStartStrata()}
+                  >
+                    {startingStrata ? <Loader2 size={13} className="spin" /> : <Power size={13} />}
+                    <span>
+                      {systemInfo?.engines.strata?.online
+                        ? "Strata 已在线"
+                        : systemInfo?.engines.strata?.installed
+                        ? "一键启动 Strata"
+                        : "检测 / 唤醒 Strata"}
+                    </span>
+                  </button>
+                  <button
+                    className="btn btn--primary btn--sm"
+                    onClick={() => void handleDownloadStrataInstaller()}
+                  >
+                    <Download size={13.5} />
+                    <span>一键下载 Strata 安装包</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="card card--pad row row--between row--wrap">
                 <div>
                   <div className="h3">Ollama 官方运行环境一键下载</div>
                   <div className="t-12 fg-3" style={{ marginTop: 3 }}>
@@ -925,6 +1026,29 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
               <div className="card card--pad stack stack--16">
                 <div className="h3">本地推理服务端点配置</div>
                 <div className="grid grid--2">
+                  <div className="field">
+                    <label className="field__label">Strata 本地服务地址 (默认 18000 端口)</label>
+                    <input
+                      className="input mono"
+                      placeholder="http://127.0.0.1:18000/v1"
+                      value={settingsForm.strata_url || "http://127.0.0.1:18000/v1"}
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, strata_url: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field__label">Strata API Key（如未启用鉴权可留空）</label>
+                    <input
+                      type="password"
+                      className="input mono"
+                      placeholder="选填 STRATA_API_KEY"
+                      value={settingsForm.strata_api_key || ""}
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, strata_api_key: e.target.value })
+                      }
+                    />
+                  </div>
                   <div className="field">
                     <label className="field__label">Ollama 本地服务地址</label>
                     <input

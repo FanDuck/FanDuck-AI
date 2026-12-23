@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import base64
 import time
 
 from fastapi.testclient import TestClient
 
 from app.agent.tools import execute_tool
+from app.config import IMAGES_DIR
 from app.main import app
 
 client = TestClient(app)
@@ -161,3 +163,94 @@ def test_chinese_video_generation_and_cleanup() -> None:
 
         del_v = live_client.delete(f"/api/video/jobs/{job_id}")
         assert del_v.status_code == 200
+
+
+def test_stable_diffusion_pro_pipeline_and_png_info() -> None:
+    st = client.get("/api/image/status")
+    assert st.status_code == 200
+    st_body = st.json()
+    assert "installed_loras" in st_body
+    assert "style_presets" in st_body
+
+    # 1. Test AI Magic Prompt expansion
+    mp = client.post(
+        "/api/image/magic-prompt",
+        json={"prompt": "雨夜街头的少女", "style_preset": "cyberpunk"},
+    )
+    assert mp.status_code == 200
+    mp_body = mp.json()
+    assert "雨夜街头的少女" in mp_body["prompt"] or len(mp_body["prompt"]) > 10
+    assert len(mp_body["negative_prompt"]) > 5
+
+    # 2. Test Batch Count (2x) + Pro Sampler/Scheduler/CLIP Skip + A1111 PNG Metadata round-trip
+    gen = client.post(
+        "/api/image/generate",
+        json={
+            "prompt": "Cute anime cat in cherry blossoms",
+            "negative_prompt": "lowres, blurry",
+            "width": 512,
+            "height": 512,
+            "steps": 22,
+            "cfg_scale": 6.5,
+            "seed": 123456,
+            "batch_count": 2,
+            "sampler": "dpm++2m",
+            "scheduler": "karras",
+            "clip_skip": 2,
+            "style_preset": "anime",
+            "hires_fix": True,
+            "hires_scale": 1.5,
+            "engine_mode": "preview_test",
+        },
+    )
+    assert gen.status_code == 200
+    primary = gen.json()
+    assert "batch_items" in primary
+    assert len(primary["batch_items"]) == 2
+    assert primary["batch_items"][0]["seed"] == 123456
+    assert primary["batch_items"][1]["seed"] == 123457
+
+    # 3. Verify PNG Info metadata extraction from the generated PNG file
+    png_file = IMAGES_DIR / primary["file_name"]
+    assert png_file.exists()
+    b64_png = "data:image/png;base64," + base64.b64encode(png_file.read_bytes()).decode("ascii")
+    info_r = client.post("/api/image/png-info", json={"image_base64": b64_png})
+    assert info_r.status_code == 200
+    parsed = info_r.json()
+    assert parsed["has_metadata"] is True
+    assert "Cute anime cat" in parsed["prompt"]
+    assert parsed["steps"] == 22
+    assert parsed["sampler"] == "dpm++2m"
+    assert parsed["scheduler"] == "karras"
+    assert parsed["seed"] == 123456
+    assert parsed["clip_skip"] == 2
+
+    for item in primary["batch_items"]:
+        client.delete(f"/api/image/{item['id']}")
+
+
+def test_strata_engine_status_and_provider_routing() -> None:
+    sys_r = client.get("/api/system/info")
+    assert sys_r.status_code == 200
+    engines = sys_r.json()["engines"]
+    assert "strata" in engines
+    assert "url" in engines["strata"]
+
+    start_r = client.post("/api/system/strata/start")
+    assert start_r.status_code == 200
+    assert "installed" in start_r.json()
+
+    created = client.post(
+        "/api/chat/sessions",
+        json={"title": "Strata Test", "model": "qwen-moe", "provider": "strata"},
+    )
+    assert created.status_code == 200
+    sid = created.json()["id"]
+
+    stream_r = client.post(
+        "/api/chat/stream",
+        json={"session_id": sid, "content": "Hello Strata", "model": "qwen-moe", "provider": "strata"},
+    )
+    assert stream_r.status_code == 200
+    assert "data:" in stream_r.text
+    client.delete(f"/api/chat/sessions/{sid}")

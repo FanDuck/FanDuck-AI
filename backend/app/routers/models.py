@@ -15,7 +15,7 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.adapters.llm_adapter import check_ollama, check_openai_compat
+from app.adapters.llm_adapter import check_ollama, check_openai_compat, check_strata
 from app.config import MODELS_DIR
 from app.core.downloader import download_manager, search_huggingface_models
 from app.core.storage import storage
@@ -78,9 +78,36 @@ RECOMMENDED_CATALOG = [
         "category": "image",
         "size": "1.99 GB",
         "vram": "4 GB+ / 核显可跑",
-        "desc": "DreamShaper 8 经典全能写实与插画单文件模型（内置 sd.cpp 直接运行，无需 ComfyUI）",
+        "desc": "DreamShaper 8 经典全能写实与奇幻单文件大模型（支持 DPM++ 2M Karras 高质感采样）",
         "hf_repo": "Lykon/DreamShaper",
         "hf_file": "DreamShaper_8_pruned.safetensors",
+    },
+    {
+        "name": "AbsoluteReality_1.8.1_pruned.safetensors",
+        "category": "image",
+        "size": "1.99 GB",
+        "vram": "4 GB+ / 核显可跑",
+        "desc": "【SD 超写实人像】AbsoluteReality 1.81 商业级照片写实与光影人像大模型",
+        "hf_repo": "Lykon/AbsoluteReality",
+        "hf_file": "AbsoluteReality_1.8.1_pruned.safetensors",
+    },
+    {
+        "name": "Counterfeit-V3.0_fp16.safetensors",
+        "category": "image",
+        "size": "3.95 GB",
+        "vram": "6 GB+",
+        "desc": "【SD 二次元殿堂】Counterfeit V3.0 经典动漫插画大模型（建议开启 CLIP Skip 2）",
+        "hf_repo": "gsdf/Counterfeit-V3.0",
+        "hf_file": "Counterfeit-V3.0_fp16.safetensors",
+    },
+    {
+        "name": "Hyper-SD15-8steps-lora.safetensors",
+        "category": "image",
+        "size": "256 MB",
+        "vram": "任意设备通用",
+        "desc": "【LoRA 加速微调】字节开源 Hyper-SD 8 步极速画质增强 LoRA，挂载至任意 SD1.5 底模即可极速出图",
+        "hf_repo": "ByteDance/Hyper-SD",
+        "hf_file": "Hyper-SD15-8steps-lora.safetensors",
     },
     {
         "name": "sd_xl_turbo_1.0_fp16.safetensors",
@@ -137,6 +164,10 @@ def _infer_category(filename: str) -> str:
 async def list_models() -> dict[str, Any]:
     cfg = storage.get_settings()
     ollama = await check_ollama(cfg["ollama_url"])
+    strata = await check_strata(
+        cfg.get("strata_url", "http://127.0.0.1:18000/v1"),
+        cfg.get("strata_api_key", ""),
+    )
     openai_compat = await check_openai_compat(cfg["openai_compat_url"])
 
     save_dir_str = (cfg.get("models_save_dir") or str(MODELS_DIR)).strip()
@@ -177,6 +208,8 @@ async def list_models() -> dict[str, Any]:
     return {
         "ollama_online": ollama["online"],
         "ollama_models": ollama["models"],
+        "strata_online": strata["online"],
+        "strata_models": strata["models"],
         "openai_compat_online": openai_compat["online"],
         "openai_compat_models": openai_compat["models"],
         "models_dir": str(save_dir),
